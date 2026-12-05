@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BoardTyari AI Chatbot: Trial Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F5F1;--panel:#fff;--ink:#1A2233;--mute:#5E6678;--line:#DAD8D0;--pri:#23439B;--onpri:#fff;--acc:#F2A024;--chip:#ECEEF6;--ok:#1B7F4B;--bad:#B3361F}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10131C;--panel:#181D2A;--ink:#E8EAF2;--mute:#9AA3B8;--line:#2B3347;--pri:#8EA6F2;--onpri:#10131C;--chip:#222A3E;--ok:#58C47C;--bad:#F08A6C}}
+:root[data-theme=dark]{--bg:#10131C;--panel:#181D2A;--ink:#E8EAF2;--mute:#9AA3B8;--line:#2B3347;--pri:#8EA6F2;--onpri:#10131C;--chip:#222A3E;--ok:#58C47C;--bad:#F08A6C}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 'Atkinson Hyperlegible',system-ui,'Noto Sans Devanagari',sans-serif}
+.top{display:flex;gap:6px;padding:12px clamp(14px,4vw,36px);border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.top b{margin-right:auto;font-size:17px}
+.top button,.chips button,.go,.add button{font:inherit;cursor:pointer;min-height:44px}
+.tab{border:1px solid var(--line);background:none;color:var(--ink);padding:8px 14px;border-radius:99px}
+.tab[aria-selected=true]{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{padding:18px clamp(14px,4vw,36px) 120px;max-width:1000px}
+.note{background:var(--chip);border-left:3px solid var(--acc);padding:8px 12px;font-size:13.5px;margin:0 0 18px}
+.hero h1{font-size:clamp(24px,4vw,36px);line-height:1.15;margin:0 0 8px}
+.hero p{color:var(--mute);max-width:60ch;margin:0 0 14px}
+.cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.cl div{background:var(--panel);border:1px solid var(--line);padding:12px;border-radius:8px}
+.cl small{color:var(--mute);display:block}
+#chat{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 28px));height:min(560px,calc(100dvh - 90px));background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(10,20,50,.22);overflow:hidden;z-index:5}
+#chat[hidden]{display:none}
+.hd{background:var(--pri);color:var(--onpri);padding:11px 14px;display:flex;justify-content:space-between;align-items:center}
+.hd small{display:block;opacity:.85;font-size:12px}
+.hd button{background:none;border:0;color:inherit;font-size:22px;min-width:44px;min-height:44px}
+#msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.b{max-width:88%;padding:9px 12px;border-radius:12px;background:var(--chip);word-wrap:break-word}
+.b.u{align-self:flex-end;background:var(--pri);color:var(--onpri)}
+.b a{color:inherit;font-weight:700}
+.src{display:block;font-size:12px;color:var(--mute);margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
+.src a{color:var(--pri)}
+.esc{display:inline-block;margin-top:8px;background:var(--ok);color:#fff!important;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
+.chips button{border:1px solid var(--pri);background:none;color:var(--pri);border-radius:99px;padding:6px 12px;min-height:36px;font-size:13px}
+form.in{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+form.in input{flex:1;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
+.go{background:var(--pri);color:var(--onpri);border:0;border-radius:8px;padding:0 16px;font-weight:700}
+#fab{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom,0px));background:var(--pri);color:var(--onpri);border:0;border-radius:99px;padding:14px 20px;font:700 15px inherit;min-height:48px;z-index:4;display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 10px}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:700}
+.add{display:grid;gap:8px}
+.add input,.add textarea{font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.add button{background:var(--pri);color:var(--onpri);border:0;border-radius:8px;padding:0 16px;font-weight:700;justify-self:start}
+.pill{font-size:12px;background:var(--chip);padding:2px 8px;border-radius:99px}
+.stat{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px}.stat b{font-size:22px;display:block}
+@media (max-width:520px){#chat{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}}
+</style></head>
+<body>
+<div class="top"><b>BoardTyari AI Assistant: trial</b>
+<button class="tab" id="t1" aria-selected="true">Visitor view</button><button class="tab" id="t2" aria-selected="false">Your dashboard</button></div>
+<div class="wrap">
+<p class="note">Trial demo. It answers only from the pages in the knowledge base (taken from boardtyari.com). Anything outside them is passed to your team on WhatsApp. This demo uses simple matching; the production build uses an AI model that is instructed to answer only from retrieved page and PDF text.</p>
+<div id="v1"><div class="hero"><h1>RBSE Class 10 &amp; 12 Notes in Hindi, Important Questions &amp; Mock Tests</h1><p>This is how the chat widget sits on a page of your WordPress site. Open the chat at the bottom right and try the suggested questions, or type in English, Hindi or Hinglish.</p></div>
+<div class="cl"><div><b>Class 10</b><small>6 subjects · 127+ tests</small></div><div><b>Class 12 Science</b><small>6 subjects · 89+ tests</small></div><div><b>Class 12 Commerce</b><small>5 subjects · 68+ tests</small></div></div></div>
+<div id="v2" hidden>
+<div class="card"><div class="stat"><div><b id="n1">0</b>questions answered</div><div><b id="n2">0</b>sent to your team</div><div><b id="n3">0</b>knowledge entries</div></div></div>
+<div class="card"><h2>Add or update knowledge</h2><form class="add" id="addf"><input id="at" placeholder="Title, e.g. Refund policy" required><input id="au" placeholder="Page or PDF link, e.g. https://boardtyari.com/faqs/" required><textarea id="ab" rows="3" placeholder="Paste the text the bot may use to answer" required></textarea><button>Add to knowledge base</button></form></div>
+<div class="card"><h2>Questions the bot could not answer</h2><p style="color:var(--mute);margin:0 0 8px;font-size:13.5px">Add an entry above for each one and the bot will answer next time.</p><ul id="miss" style="margin:0;padding-left:18px"><li style="color:var(--mute)">None yet. Ask something unrelated in the chat to see it appear.</li></ul></div>
+<div class="card"><h2>Knowledge base</h2><div class="sc"><table><thead><tr><th>Topic</th><th>Source</th><th>Type</th></tr></thead><tbody id="kb"></tbody></table></div></div></div>
+</div>
+<button id="fab">Chat with us</button>
+<section id="chat" aria-label="Chat assistant"><div class="hd"><div><b>BoardTyari Assistant</b><small>Answers from our site · Hindi, English, Hinglish</small></div><button id="x" aria-label="Close chat">×</button></div>
+<div id="msgs" aria-live="polite"></div><div class="chips" id="chips"></div>
+<form class="in" id="f"><input id="q" placeholder="Ask about tests, notes, plans…" autocomplete="off" aria-label="Your question"><button class="go">Send</button></form></section>
+<script>
+const $=s=>document.querySelector(s),H='https://boardtyari.com';
+const WA='https://wa.me/919530197768';
+const KB=[
+{t:'Classes and subjects',u:H+'/classes/',ty:'Page',k:'class 10 12 science commerce subjects kaun kaunse classes hindi medium courses tests available',a:'We cover RBSE (Hindi Medium): <b>Class 10</b> (6 subjects, 127+ tests), <b>Class 12 Science</b> (6 subjects, 89+ tests) and <b>Class 12 Commerce</b> (5 subjects, 68+ tests).'},
+{t:'Mock tests',u:H+'/classes/',ty:'Page',k:'mock test tests pattern timed exam practice questions latest rbse kitne',a:'There are <b>327+ mock tests</b> and <b>10,000+ practice questions</b>, built on the latest RBSE pattern. Tests are timed like the real exam, with instant results, detailed solutions and performance analysis.'},
+{t:'Pricing and access',u:H+'/pricing/',ty:'Page',k:'price pricing fees fee cost plan subscription kitna paisa rupees access duration validity kitne din affordable',a:'Access depends on the plan you choose, and we offer flexible access periods. For current prices and plan durations, please see the Pricing page.'},
+{t:'Retaking tests',u:H+'/faqs/',ty:'FAQ',k:'retake again dobara repeat attempt multiple',a:'Yes. If your selected plan includes it, you can retake mock tests multiple times to find weak areas and track progress.'},
+{t:'Notes',u:H+'/notes/',ty:'Page',k:'notes hindi download chapter wise important questions study material revision',a:'You can find Hindi notes for Class 10 and 12, chapter-wise study material and important questions on the Notes page.'},
+{t:'Previous papers',u:H+'/previous-papers/',ty:'Page',k:'previous year papers purane question paper model papers pyq',a:'Previous year question papers and model papers are available so you can practise with real exam-style questions.'},
+{t:'Results and analysis',u:H+'/faqs/',ty:'FAQ',k:'result score analysis feedback solutions explanation progress marks performance',a:'You get your score immediately after objective tests, with correct answers. Where available, explanations are included, and subject-wise and topic-wise analysis shows your strengths and weak areas.'},
+{t:'How often to practise',u:H+'/faqs/',ty:'FAQ',k:'how often practise practice daily weekly study schedule time kitni baar routine',a:'Study 20–30 minutes per subject in short, regular sessions. Try 2–3 papers or mock tests a week, and 3–4 a week as the board exams get closer. Review answers after every test.'},
+{t:'Home learning',u:H+'/faqs/',ty:'FAQ',k:'home self study ghar suitable',a:'Yes. BoardTyari works well for home learning and self-study: practise previous papers, model papers and mock tests, and build time management before the board exams.'},
+{t:'How to start',u:H+'/register',ty:'Page',k:'start register login account sign signup begin shuru free',a:'Choose your class, pick a subject, attempt a timed mock test, then view your result and analysis. You can <a href="'+H+'/register" target="_blank" rel="noopener">register here</a> or <a href="'+H+'/login" target="_blank" rel="noopener">log in</a>.'},
+{t:'Contact and support',u:H+'/contact/',ty:'Page',k:'contact support helpline phone number whatsapp email address',a:'You can reach our team on WhatsApp at +91 95301 97768 or through the Contact page.'},
+{t:'About the platform',u:H+'/about-us/',ty:'Page',k:'about official affiliated board rbse independent trusted students who',a:'BoardTyari is an independent educational platform. Materials are for educational reference and are not affiliated with or endorsed by any official examination board.'}];
+const HUMAN=/human|agent|person|team|refund|complain|problem|not working|payment (failed|issue)|insaan|baat karni|call me|support team/i;
+const ST=new Set('the a an is are of to for in on and or i my me you your do does can how what which kya hai hain ka ki ke mein me se ko ho kar kare please tell about'.split(' '));
+const tok=s=>s.toLowerCase().replace(/[^a-z0-9\u0900-\u097F ]/g,' ').split(/\s+/).filter(w=>w&&!ST.has(w));
+let ans=0,esc=0,miss=[];
+function esc2(t){return t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function say(h,u){const d=document.createElement('div');d.className='b'+(u?' u':'');d.innerHTML=h;$('#msgs').append(d);$('#msgs').scrollTop=1e6}
+function find(q){const w=tok(q);let best=null,bs=0;KB.forEach(e=>{const kw=new Set(tok(e.k+' '+e.t));let s=0;w.forEach(x=>{if(kw.has(x))s+=2;else if(x.length>3&&[...kw].some(y=>y.startsWith(x.slice(0,4))))s+=1});if(s>bs){bs=s;best=e}});return bs>=2?best:null}
+function ask(q){q=q.trim();if(!q)return;say(esc2(q),1);
+setTimeout(()=>{if(HUMAN.test(q)){esc++;say('I will pass this to our team so a person can help you.<br><a class="esc" href="'+WA+'" target="_blank" rel="noopener">Chat with our team on WhatsApp</a>');return stats()}
+const e=find(q);if(e){ans++;say(e.a+'<span class="src">Source: <a href="'+e.u+'" target="_blank" rel="noopener">'+e.t+'</a></span>')}
+else{esc++;miss.push(q);say('I do not have a reliable answer to that on our site, so I will not guess. Our team can help you directly.<br><a class="esc" href="'+WA+'" target="_blank" rel="noopener">Ask our team on WhatsApp</a>')}
+stats()},450)}
+function stats(){$('#n1').textContent=ans;$('#n2').textContent=esc;$('#n3').textContent=KB.length;$('#miss').innerHTML=miss.length?miss.map(m=>'<li>'+esc2(m)+'</li>').join(''):'<li style="color:var(--mute)">None yet. Ask something unrelated in the chat to see it appear.</li>';
+$('#kb').innerHTML=KB.map(e=>'<tr><td>'+e.t+'</td><td><a href="'+e.u+'" target="_blank" rel="noopener">'+e.u.replace('https://','')+'</a></td><td><span class="pill">'+e.ty+'</span></td></tr>').join('')}
+$('#f').onsubmit=e=>{e.preventDefault();ask($('#q').value);$('#q').value=''};
+$('#chips').innerHTML=['Which classes are covered?','Retake kar sakte hain?','Plans ka price kitna hai?','Where can I get notes?'].map(c=>'<button type="button">'+c+'</button>').join('');
+$('#chips').onclick=e=>{if(e.target.tagName=='BUTTON')ask(e.target.textContent)};
+$('#x').onclick=()=>{$('#chat').hidden=true;$('#fab').style.display='block'};
+$('#fab').onclick=()=>{$('#chat').hidden=false;$('#fab').style.display='none'};
+function tab(n){$('#v1').hidden=n!=1;$('#v2').hidden=n!=2;$('#t1').setAttribute('aria-selected',n==1);$('#t2').setAttribute('aria-selected',n==2);$('#chat').hidden=n!=1||$('#fab').style.display=='block'}
+$('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);
+$('#addf').onsubmit=e=>{e.preventDefault();const t=$('#at').value,u=$('#au').value,b=$('#ab').value;KB.push({t,u,ty:/\.pdf/i.test(u)?'PDF':'Page',k:t+' '+b,a:esc2(b)});miss=miss.filter(m=>!find(m));e.target.reset();stats()};
+say('Namaste! I can answer questions about BoardTyari from our website. What would you like to know?');stats();
+</script></body></html>
